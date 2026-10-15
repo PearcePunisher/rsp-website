@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ESTIMATE_HANDOFF_PARAM, readEstimateHandoff } from "@/lib/quote/handoff";
 import { track } from "@/lib/analytics";
+import { useOnLeave } from "@/lib/useOnLeave";
 
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
@@ -16,6 +17,21 @@ export default function ContactForm() {
   const fromEstimate = useRef(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const budgetRef = useRef<HTMLSelectElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const startedAt = useRef(0);
+  const lastField = useRef<string>("");
+  const submitted = useRef(false);
+  useOnLeave(() => {
+    if (!started.current || submitted.current || !formRef.current) return;
+    const fields = ["name", "email", "phone", "company", "message"];
+    const data = new FormData(formRef.current);
+    track("contact_form_abandoned", {
+      last_field: lastField.current,
+      fields_filled: fields.filter((f) => String(data.get(f) ?? "").trim()).length,
+      from_estimate: fromEstimate.current,
+      seconds: Math.round((Date.now() - startedAt.current) / 1000),
+    });
+  });
   useEffect(() => {
     if (captured.current) return; // only run once on mount
     captured.current = true;
@@ -70,6 +86,7 @@ export default function ContactForm() {
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error || "Failed");
+      submitted.current = true;
       track("contact_form_success", eventProps);
       setSent(true);
       form.reset();
@@ -89,10 +106,14 @@ export default function ContactForm() {
     <form
       className="space-y-6"
       onSubmit={handleSubmit}
-      onFocus={() => {
+      ref={formRef}
+      onFocus={(e) => {
+        const name = (e.target as Element).getAttribute("name") ?? "";
+        if (name) lastField.current = name;
         if (started.current) return;
         started.current = true;
-        track("contact_form_started", { from_estimate: fromEstimate.current });
+        startedAt.current = Date.now();
+        track("contact_form_started", { from_estimate: fromEstimate.current, first_field: name });
       }}
       aria-describedby="privacy-note"
       noValidate>

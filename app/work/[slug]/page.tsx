@@ -3,6 +3,7 @@ import { client } from "@/src/sanity/client";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ev } from "@/lib/analytics";
+import ReadComplete from "@/app/components/ReadComplete";
 import Image from "next/image";
 
 const POST_QUERY = `*[_type == "work" && slug.current == $slug][0]{
@@ -239,6 +240,7 @@ export default async function PostPage({
           </ul>
         </section>
       )}
+      <ReadComplete type="case_study" slug={project.slug} />
       <section className="panel rounded-md p-8 text-center space-y-3 mt-12">
         <h2 className="font-display tracking-wide text-lg">Want a website like this one?</h2>
         <div className="flex items-center justify-center gap-3 flex-wrap">

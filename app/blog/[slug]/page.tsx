@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { PortableText } from 'next-sanity';
+import ReadComplete from '@/app/components/ReadComplete';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ev } from '@/lib/analytics';
@@ -197,6 +198,7 @@ export default async function PageView({ params }: { params: Promise<{ slug: str
           })}
         </div>
       )}
+      <ReadComplete type="blog" slug={page.slug} />
       <div className="pt-8 border-t border-cyan-500/20">
         <Link href="/blog" className="text-xs text-cyan-300 hover:underline" {...ev("section_link_click", { label: "all_posts", location: "blog_post" })}>← All Pages</Link>
       </div>

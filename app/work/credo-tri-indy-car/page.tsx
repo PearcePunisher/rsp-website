@@ -3,6 +3,7 @@ import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { ev } from "@/lib/analytics";
+import ReadComplete from "@/app/components/ReadComplete";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -281,6 +282,7 @@ export default function CredoWorkPage() {
         </p>
       </section>
 
+      <ReadComplete type="case_study" slug="credo-tri-indy-car" />
       <section className="panel rounded-md p-8 text-center space-y-4">
         <h2 className="font-display tracking-wide text-lg">
           Have an idea outside the usual website?

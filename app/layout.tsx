@@ -7,6 +7,7 @@ import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import Script from "next/script";
 import { MotionProvider } from "./components/MotionProvider";
 import ScrollDepth from "./components/ScrollDepth";
+import ClickTracker from "./components/ClickTracker";
 
 const orbitron = Orbitron({
   variable: "--font-display",
@@ -83,6 +84,7 @@ export default function RootLayout({
           <Footer />
         </MotionProvider>
         <ScrollDepth />
+        <ClickTracker />
       </body>
       <GoogleTagManager gtmId="GTM-MVPPRQ7M" />
     </html>

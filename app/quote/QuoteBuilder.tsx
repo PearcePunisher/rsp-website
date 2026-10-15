@@ -12,6 +12,7 @@ import {
 } from "@/lib/quote/types";
 import { cn } from "@/lib/cn";
 import { track } from "@/lib/analytics";
+import { useOnLeave } from "@/lib/useOnLeave";
 import {
   ESTIMATE_HANDOFF_PARAM,
   budgetBucket,
@@ -147,6 +148,18 @@ export default function QuoteBuilder() {
   const startedRef = useRef(false);
   const shownRef = useRef(false);
   const lastPages = useRef(clampPages("3"));
+  const lastStep = useRef("platform");
+  const lastTotal = useRef<number | undefined>(undefined);
+  const ctaClicked = useRef(false);
+
+  useOnLeave(() => {
+    if (!startedRef.current || ctaClicked.current) return;
+    track("quote_abandoned", {
+      last_step: lastStep.current,
+      estimate_shown: shownRef.current,
+      total: lastTotal.current,
+    });
+  });
 
   const pageCount = clampPages(pageInput);
   const input: QuoteInput | null = platform
@@ -169,6 +182,7 @@ export default function QuoteBuilder() {
         if (!res.ok) throw new Error("Could not calculate an estimate");
         const result: QuoteResult = await res.json();
         setQuote(result);
+        lastTotal.current = result.projectTotal;
         setError(undefined);
         if (!shownRef.current) {
           shownRef.current = true;
@@ -181,7 +195,9 @@ export default function QuoteBuilder() {
         }
       } catch (err) {
         if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : "Error");
+        const reason = err instanceof Error ? err.message : "Error";
+        track("quote_error", { reason, platform });
+        setError(reason);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -193,6 +209,7 @@ export default function QuoteBuilder() {
   }, [platform, needsDesign, pageCount, features, analytics, seo, maintenanceHours]);
 
   function choose(step: string, value: string | number | boolean) {
+    lastStep.current = step;
     track("quote_option_selected", { step, value });
   }
 
@@ -204,6 +221,7 @@ export default function QuoteBuilder() {
   const canHandoff = input && quote && !loading && !error;
 
   function handleCtaClick() {
+    ctaClicked.current = true;
     track("quote_cta_click", {
       handoff: !!canHandoff,
       total: quote?.projectTotal,
